@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipeador TypeScript</title>
+<meta name="claude:search" content="Entrenador de tipeo para aprender TypeScript escribiendo código real. A la izquierda escribes y a la derecha ves el modelo a copiar, con colores de sintaxis, errores marcados, velocidad y precisión. Los comentarios y la sangría se pueden escribir solos, y en modo libre puedes usar tus propios nombres de variables y textos. Treinta lecciones en cuatro módulos: fundamentos de TypeScript, capa de dominio, capa de aplicación e infraestructura con NestJS y Prisma, siguiendo Clean Architecture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e7eaf0);--soft:light-dark(#5a6170,#9aa3b2);--line:light-dark(#e2e5ea,#252b35);--pane:light-dark(#f6f7f9,#151a22);--acc:light-dark(#0b4f8a,#7fb6ec);--acc-t:light-dark(#e3eef8,#16283d);--red:light-dark(#c1121f,#ff6b74);--red-t:light-dark(#fde4e6,#3a1519);--kw:light-dark(#0b4f8a,#82b8f0);--st:light-dark(#2f6b3a,#8fcf98);--ty:light-dark(#7a3e9d,#c9a0e6);--cm:light-dark(#7a8190,#6f7888);--de:light-dark(#a3530a,#f0a35c);--nu:light-dark(#8a5a00,#e2bf6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+button,select{font:inherit;font-size:15px;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);padding-block:18px 14px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0;font-weight:600}
+.nav{display:flex;gap:8px;align-items:center;flex:0 1 520px}
+.nav select{flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.btn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.mod{font-size:13px;color:var(--soft)}
+.mod b{display:block;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.mod.on b{color:var(--acc)}
+@media(max-width:600px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Tipeador TypeScript</h1>
+      <div class="nav">
+        <button class="btn" id="prev" aria-label="Lección anterior">←</button>
+        <select id="pick" aria-label="Elegir lección"></select>
+        <button class="btn" id="next" aria-label="Lección siguiente">→</button>
+      </div>
+    </div>
+    <div class="mods" id="mods"></div>
+  </div>
+</header>
+
+<style>
+.lesson{padding-block:18px 8px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px 40px}
+.kick{font-size:14px;color:var(--acc);font-weight:600;margin:0 0 2px}
+.lesson h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 8px;font-weight:600}
+.lesson p{margin:0 0 8px;max-width:70ch}
+.lesson code{font-size:.86em;background:var(--pane);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.look h3{font-size:15px;margin:4px 0 6px;font-weight:600}
+.look ul{margin:0;padding-left:20px}
+.look li{margin:0 0 5px;font-size:15px}
+@media(max-width:820px){.lesson{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap lesson" id="lesson">
+  <div><p class="kick" id="kick"></p><h2 id="ltitle"></h2><div id="lconcept"></div></div>
+  <div class="look"><h3>Fíjate en</h3><ul id="llook"></ul></div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;padding-block:10px;border-top:1px solid var(--line)}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat{font-size:13px;color:var(--soft);line-height:1.2}
+.stat b{display:block;font-size:22px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.opts{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+.opts label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--acc)}
+.note{flex-basis:100%;margin:0;font-size:14px;color:var(--soft)}
+.note b{color:var(--ink);font-weight:600}
+.note code{font-size:.9em;color:var(--acc)}
+</style>
+<section class="wrap tools">
+  <div class="stats">
+    <div class="stat"><b id="sProg">0%</b>avance</div>
+    <div class="stat"><b id="sWpm">0</b>palabras/min</div>
+    <div class="stat"><b id="sAcc">100%</b>precisión</div>
+    <div class="stat"><b id="sErr">0</b>errores</div>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="oFree" checked> Modo libre</label>
+    <label><input type="checkbox" id="oIndent" checked> Sangría automática</label>
+    <label><input type="checkbox" id="oComments"> Tipear comentarios</label>
+    <button class="btn" id="reset">Reiniciar</button>
+  </div>
+  <p class="note" id="freeNote"></p>
+</section>
+
+<style>
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding-bottom:28px}
+.pane{border:1px solid var(--line);border-radius:10px;background:var(--pane);display:flex;flex-direction:column;overflow:hidden}
+.pane h3{margin:0;font-size:14px;font-weight:600;padding:9px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;color:var(--soft)}
+.pane h3 span:first-child{color:var(--ink)}
+.scrollbox{position:relative;height:clamp(300px,58vh,640px);overflow:auto;padding:12px 14px 40px}
+.code{margin:0;font-size:14px;line-height:1.65;white-space:pre;tab-size:2;width:max-content;min-width:100%}
+.typed{cursor:text}
+.typed.focus{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+#ta{position:absolute;left:0;bottom:0;width:2px;height:2px;white-space:pre;opacity:0;pointer-events:none;font-size:16px;resize:none;border:0;padding:0}
+.hint{position:absolute;inset:auto 14px 14px 14px;font-size:14px;color:var(--soft);pointer-events:none}
+.typed.focus .hint{display:none}
+.kw{color:var(--kw)}.st{color:var(--st)}.ty{color:var(--ty)}.cm{color:var(--cm);font-style:italic}.de{color:var(--de)}.nu{color:var(--nu)}
+.model .done{opacity:.38}
+.typed .auto{opacity:.45}
+.model .cur{background:var(--acc-t);box-shadow:inset 0 -2px 0 var(--acc);border-radius:2px}
+.model .miss{background:var(--red-t);box-shadow:inset 0 -2px 0 var(--red)}
+.ghost{color:var(--soft);opacity:.7}
+.bad{background:var(--red-t);color:var(--red);border-radius:2px;font-weight:600}
+.caret{display:inline-block;width:2px;height:1.2em;background:var(--acc);vertical-align:-.25em;margin-right:-2px;animation:blink 1s steps(1) infinite}
+.typed:not(.focus) .caret{opacity:.35;animation:none}
+@keyframes blink{50%{opacity:0}}
+.donebox{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 94%,transparent);display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;gap:6px}
+.donebox.show{display:flex}
+.donebox h4{font-size:26px;margin:0;font-weight:600}
+.donebox p{margin:0 0 10px;color:var(--soft)}
+.donebox .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media(max-width:860px){.panes{grid-template-columns:minmax(0,1fr)}.panes .mp{order:-1}.scrollbox{height:clamp(220px,40vh,460px)}}
+</style>
+<section class="wrap panes">
+  <div class="pane typed" id="typedPane">
+    <h3><span>Lo que escribes</span><span id="lineInfo">línea 1</span></h3>
+    <div class="scrollbox" id="typedBox">
+      <pre class="code" id="typed"></pre>
+      <p class="hint" id="hint">Haz clic aquí y empieza a escribir. Usa las flechas o haz clic para corregir.</p>
+      <textarea id="ta" wrap="off" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Escribe el código aquí"></textarea>
+      <div class="donebox" id="donebox">
+        <h4>Lección completada</h4>
+        <p id="doneStats"></p>
+        <div class="row"><button class="btn" id="again">Repetir</button><button class="btn main" id="goNext">Siguiente lección →</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="pane mp">
+    <h3><span>Lo que hay que escribir</span><span id="fileInfo"></span></h3>
+    <div class="scrollbox" id="modelBox"><pre class="code model" id="model"></pre></div>
+  </div>
+</section>
+
+<script type="text/plain" id="code-1">
+// const no se puede reasignar; let sí
+const appName: string = "Logbook";
+let version: number = 1;
+let isPublished: boolean = false;
+
+version = 2;
+isPublished = true;
+
+// Si asignas un valor al declarar, TypeScript infiere el tipo
+const maxEntries = 50;
+let title = "Mi primer logbook";
+
+title = "Bitácora de viajes";
+// Esto daría error: title es string, no number
+// title = 10;
+</script>
+<script type="text/plain" id="code-2">
+const tags: string[] = ["viaje", "trabajo"];
+const scores: Array<number> = [8, 9, 10];
+
+tags.push("salud");
+
+// Tupla: largo fijo y un tipo por posición
+const point: [number, number] = [10, 20];
+const [x, y] = point;
+
+// unknown obliga a revisar el tipo antes de usar el valor
+function printLength(value: unknown): void {
+  if (typeof value === "string") {
+    console.log(value.length);
+  }
+}
+</script>
+<script type="text/plain" id="code-3">
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+// Valor por defecto
+function greet(name: string, greeting: string = "Hola"): string {
+  return `${greeting}, ${name}`;
+}
+
+// Parámetro opcional: puede no venir
+function fullName(first: string, last?: string): string {
+  return last ? `${first} ${last}` : first;
+}
+
+// Función flecha con tipos
+const double = (n: number): number => n * 2;
+
+// void: no devuelve nada
+function log(message: string): void {
+  console.log(message);
+}
+
+greet("Ana");
+greet("Luis", "Buenos días");
+</script>
+<script type="text/plain" id="code-4">
+interface User {
+  id: string;
+  email: string;
+  age?: number;
+  readonly createdAt: Date;
+}
+
+const user: User = {
+  id: "u-1",
+  email: "ana@mail.com",
+  createdAt: new Date(),
+};
+
+user.email = "ana@nuevo.com";
+// Error: createdAt es readonly
+// user.createdAt = new Date();
+
+function describe(u: User): string {
+  return `${u.email} (${u.age ?? "sin edad"})`;
+}
+</script>
+<script type="text/plain" id="code-5">
+// Unión de literales: solo acepta estos tres valores
+type Status = "draft" | "active" | "archived";
+
+type Id = string | number;
+
+type Entry = {
+  id: Id;
+  text: string;
+  status: Status;
+};
+
+function canEdit(entry: Entry): boolean {
+  return entry.status !== "archived";
+}
+
+function label(status: Status): string {
+  switch (status) {
+    case "draft":
+      return "Borrador";
+    case "active":
+      return "Activo";
+    case "archived":
+      return "Archivado";
+  }
+}
+</script>
+<script type="text/plain" id="code-6">
+class Counter {
+  private count: number = 0;
+  readonly name: string;
+
+  constructor(name: string) {
+    this.name = name;
+  }
+
+  increment(): void {
+    this.count++;
+  }
+
+  get value(): number {
+    return this.count;
+  }
+}
+
+const visits = new Counter("visitas");
+visits.increment();
+console.log(visits.value);
+// Error: count es private
+// visits.count = 100;
+</script>
+<script type="text/plain" id="code-7">
+// Forma larga
+class ProductA {
+  private readonly name: string;
+  private price: number;
+
+  constructor(name: string, price: number) {
+    this.name = name;
+    this.price = price;
+  }
+}
+
+// Forma corta: el modificador declara y asigna a la vez
+class ProductB {
+  constructor(
+    private readonly name: string,
+    private price: number,
+  ) {}
+
+  applyDiscount(percent: number): void {
+    this.price = this.price * (1 - percent / 100);
+  }
+}
+</script>
+<script type="text/plain" id="code-8">
+interface Notifier {
+  send(to: string, message: string): Promise<void>;
+}
+
+class EmailNotifier implements Notifier {
+  async send(to: string, message: string): Promise<void> {
+    console.log(`Email a ${to}: ${message}`);
+  }
+}
+
+class FakeNotifier implements Notifier {
+  sent: string[] = [];
+
+  async send(to: string, message: string): Promise<void> {
+    this.sent.push(message);
+  }
+}
+
+// Depende del contrato, no de una clase concreta
+class Welcome {
+  constructor(private readonly notifier: Notifier) {}
+
+  async run(email: string): Promise<void> {
+    await this.notifier.send(email, "Bienvenido");
+  }
+}
+
+new Welcome(new EmailNotifier()).run("ana@mail.com");
+</script>
+<script type="text/plain" id="code-9">
+// T es un tipo que se decide al usar la función
+function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+
+const n = first([1, 2, 3]);
+const s = first(["a", "b"]);
+
+// Interfaz genérica: la usaremos para los casos de uso
+interface UseCase<Input, Output> {
+  execute(input: Input): Promise<Output>;
+}
+
+class Box<T> {
+  constructor(private readonly value: T) {}
+
+  get(): T {
+    return this.value;
+  }
+}
+
+const box = new Box<string>("hola");
+</script>
+<script type="text/plain" id="code-10">
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function findName(id: string): Promise<string | null> {
+  await wait(100);
+  return id === "1" ? "Ana" : null;
+}
+
+async function main(): Promise<void> {
+  try {
+    const name = await findName("1");
+    console.log(name ?? "No encontrado");
+  } catch (error) {
+    console.error("Algo falló", error);
+  }
+}
+
+main();
+</script>
+<script type="text/plain" id="code-11">
+interface Profile {
+  name: string;
+  address?: {
+    city: string;
+  };
+}
+
+function cityOf(profile: Profile | null): string {
+  if (profile === null) {
+    return "Sin perfil";
+  }
+  // ?. se detiene si address no existe
+  // ?? pone un valor por defecto
+  return profile.address?.city ?? "Sin ciudad";
+}
+
+// Type guard: le enseña a TypeScript a reconocer un tipo
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+</script>
+<script type="text/plain" id="code-12">
+// archivo: domain/money.ts
+export class Money {
+  constructor(
+    readonly amount: number,
+    readonly currency: string,
+  ) {}
+}
+
+export const ZERO_PEN = new Money(0, "PEN");
+
+// archivo: app/report.ts
+import { Money, ZERO_PEN } from "../domain/money";
+
+export function total(items: Money[]): Money {
+  const sum = items.reduce((acc, m) => acc + m.amount, 0);
+  return new Money(sum, ZERO_PEN.currency);
+}
+</script>
+<script type="text/plain" id="code-13">
+class AppError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AppError";
+  }
+}
+
+class NotFound extends AppError {
+  constructor(entity: string, id: string) {
+    super(`${entity} ${id} no existe`);
+    this.name = "NotFound";
+  }
+}
+
+try {
+  throw new NotFound("Logbook", "42");
+} catch (error) {
+  if (error instanceof NotFound) {
+    console.log("404:", error.message);
+  }
+}
+</script>
+<script type="text/plain" id="code-14">
+// domain/errors.ts
+// El dominio no conoce HTTP ni Nest: solo lanza sus errores
+export class DomainError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DomainError";
+  }
+}
+
+export class InvalidLogbookNameError extends DomainError {
+  constructor(name: string) {
+    super(`Nombre inválido: "${name}" (de 3 a 50 caracteres)`);
+  }
+}
+
+export class LogbookArchivedError extends DomainError {
+  constructor() {
+    super("El logbook está archivado");
+  }
+}
+</script>
+<script type="text/plain" id="code-15">
+// domain/logbook-name.ts
+import { InvalidLogbookNameError } from "./errors";
+
+export class LogbookName {
+  // Constructor privado: solo se crea con create()
+  private constructor(readonly value: string) {}
+
+  static create(raw: string): LogbookName {
+    const value = raw.trim();
+    if (value.length < 3 || value.length > 50) {
+      throw new InvalidLogbookNameError(raw);
+    }
+    return new LogbookName(value);
+  }
+
+  equals(other: LogbookName): boolean {
+    return this.value === other.value;
+  }
+}
+</script>
+<script type="text/plain" id="code-16">
+// domain/log-entry.ts
+export class LogEntry {
+  constructor(
+    readonly id: string,
+    readonly text: string,
+    readonly createdAt: Date,
+  ) {}
+}
+
+// domain/logbook-snapshot.ts
+import { LogEntry } from "./log-entry";
+
+// Datos planos para rearmar un Logbook guardado
+export interface LogbookSnapshot {
+  id: string;
+  name: string;
+  ownerId: string;
+  archived: boolean;
+  entries: LogEntry[];
+}
+</script>
+<script type="text/plain" id="code-17">
+// domain/logbook.ts
+import { LogbookName } from "./logbook-name";
+import { LogEntry } from "./log-entry";
+import { LogbookSnapshot } from "./logbook-snapshot";
+import { LogbookArchivedError } from "./errors";
+
+export class Logbook {
+  private constructor(
+    readonly id: string,
+    private name: LogbookName,
+    readonly ownerId: string,
+    private archived: boolean,
+    private entries: LogEntry[],
+  ) {}
+
+  // Nuevo: el id llega desde afuera
+  static create(id: string, name: string, ownerId: string): Logbook {
+    const validName = LogbookName.create(name);
+    return new Logbook(id, validName, ownerId, false, []);
+  }
+
+  // Rearmar uno que ya estaba guardado
+  static restore(data: LogbookSnapshot): Logbook {
+    return new Logbook(
+      data.id,
+      LogbookName.create(data.name),
+      data.ownerId,
+      data.archived,
+      data.entries,
+    );
+  }
+}
+</script>
+<script type="text/plain" id="code-18">
+  // Dentro de la clase Logbook, debajo de restore()
+  rename(newName: string): void {
+    this.ensureNotArchived();
+    this.name = LogbookName.create(newName);
+  }
+
+  addEntry(entry: LogEntry): void {
+    this.ensureNotArchived();
+    this.entries.push(entry);
+  }
+
+  archive(): void {
+    this.archived = true;
+  }
+
+  get currentName(): string {
+    return this.name.value;
+  }
+
+  get isArchived(): boolean {
+    return this.archived;
+  }
+
+  get allEntries(): readonly LogEntry[] {
+    return [...this.entries];
+  }
+
+  private ensureNotArchived(): void {
+    if (this.archived) {
+      throw new LogbookArchivedError();
+    }
+  }
+</script>
+<script type="text/plain" id="code-19">
+// application/ports.ts
+import { Logbook } from "../domain/logbook";
+
+export interface ILogbookRepository {
+  save(logbook: Logbook): Promise<void>;
+  findById(id: string): Promise<Logbook | null>;
+}
+
+export interface IIdGenerator {
+  next(): string;
+}
+
+export interface IClock {
+  now(): Date;
+}
+
+export interface IUseCase<Input, Output> {
+  execute(input: Input): Promise<Output>;
+}
+</script>
+<script type="text/plain" id="code-20">
+// application/dtos.ts
+import { Logbook } from "../domain/logbook";
+
+export interface CreateLogbookInput {
+  name: string;
+  ownerId: string;
+}
+
+export interface AddEntryInput {
+  logbookId: string;
+  text: string;
+}
+
+export interface LogbookDto {
+  id: string;
+  name: string;
+  archived: boolean;
+  entries: { id: string; text: string; createdAt: string }[];
+}
+
+// Un solo lugar que traduce entidad a DTO
+export function toLogbookDto(logbook: Logbook): LogbookDto {
+  return {
+    id: logbook.id,
+    name: logbook.currentName,
+    archived: logbook.isArchived,
+    entries: logbook.allEntries.map((e) => ({
+      id: e.id,
+      text: e.text,
+      createdAt: e.createdAt.toISOString(),
+    })),
+  };
+}
+</script>
+<script type="text/plain" id="code-21">
+// application/create-logbook.use-case.ts
+import { Logbook } from "../domain/logbook";
+import { CreateLogbookInput, LogbookDto, toLogbookDto } from "./dtos";
+import { IIdGenerator, ILogbookRepository, IUseCase } from "./ports";
+
+export class CreateLogbookUseCase
+  implements IUseCase<CreateLogbookInput, LogbookDto>
+{
+  constructor(
+    private readonly repo: ILogbookRepository,
+    private readonly ids: IIdGenerator,
+  ) {}
+
+  async execute(input: CreateLogbookInput): Promise<LogbookDto> {
+    const id = this.ids.next();
+    const logbook = Logbook.create(id, input.name, input.ownerId);
+    await this.repo.save(logbook);
+    return toLogbookDto(logbook);
+  }
+}
+</script>
+<script type="text/plain" id="code-22">
+// application/errors.ts
+export class NotFoundError extends Error {
+  constructor(entity: string, id: string) {
+    super(`${entity} ${id} no existe`);
+    this.name = "NotFoundError";
+  }
+}
+
+// application/get-logbook.use-case.ts
+import { LogbookDto, toLogbookDto } from "./dtos";
+import { NotFoundError } from "./errors";
+import { ILogbookRepository, IUseCase } from "./ports";
+
+export class GetLogbookUseCase implements IUseCase<string, LogbookDto> {
+  constructor(private readonly repo: ILogbookRepository) {}
+
+  async execute(id: string): Promise<LogbookDto> {
+    const logbook = await this.repo.findById(id);
+    if (!logbook) {
+      throw new NotFoundError("Logbook", id);
+    }
+    return toLogbookDto(logbook);
+  }
+}
+</script>
+<script type="text/plain" id="code-23">
+// application/add-entry.use-case.ts
+import { LogEntry } from "../domain/log-entry";
+import { AddEntryInput, LogbookDto, toLogbookDto } from "./dtos";
+import { NotFoundError } from "./errors";
+import { IClock, IIdGenerator, ILogbookRepository } from "./ports";
+import { IUseCase } from "./ports";
+
+export class AddEntryUseCase implements IUseCase<AddEntryInput, LogbookDto> {
+  constructor(
+    private readonly repo: ILogbookRepository,
+    private readonly ids: IIdGenerator,
+    private readonly clock: IClock,
+  ) {}
+
+  async execute(input: AddEntryInput): Promise<LogbookDto> {
+    const logbook = await this.repo.findById(input.logbookId);
+    if (!logbook) {
+      throw new NotFoundError("Logbook", input.logbookId);
+    }
+    const entry = new LogEntry(this.ids.next(), input.text, this.clock.now());
+    logbook.addEntry(entry);
+    await this.repo.save(logbook);
+    return toLogbookDto(logbook);
+  }
+}
+</script>
+<script type="text/plain" id="code-24">
+// test/create-logbook.spec.ts
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Logbook } from "../domain/logbook";
+import { CreateLogbookUseCase } from "../application/create-logbook.use-case";
+import { IIdGenerator, ILogbookRepository } from "../application/ports";
+
+class InMemoryLogbookRepository implements ILogbookRepository {
+  private items = new Map<string, Logbook>();
+
+  async save(logbook: Logbook): Promise<void> {
+    this.items.set(logbook.id, logbook);
+  }
+
+  async findById(id: string): Promise<Logbook | null> {
+    return this.items.get(id) ?? null;
+  }
+}
+
+class SequentialIds implements IIdGenerator {
+  private n = 0;
+
+  next(): string {
+    this.n++;
+    return `id-${this.n}`;
+  }
+}
+
+test("crea un logbook con nombre válido", async () => {
+  const repo = new InMemoryLogbookRepository();
+  const useCase = new CreateLogbookUseCase(repo, new SequentialIds());
+  const result = await useCase.execute({ name: "Viajes", ownerId: "u-1" });
+  assert.equal(result.id, "id-1");
+  assert.equal(result.name, "Viajes");
+});
+
+test("rechaza un nombre muy corto", async () => {
+  const repo = new InMemoryLogbookRepository();
+  const useCase = new CreateLogbookUseCase(repo, new SequentialIds());
+  await assert.rejects(() => useCase.execute({ name: "ab", ownerId: "u-1" }));
+});
+</script>
+<script type="text/plain" id="code-25">
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+model Logbook {
+  id String @id
+  name String
+  ownerId String
+  archived Boolean @default(false)
+  entries LogEntry[]
+}
+
+model LogEntry {
+  id String @id
+  text String
+  createdAt DateTime
+  logbookId String
+  logbook Logbook @relation(fields: [logbookId], references: [id])
+}
+</script>
+<script type="text/plain" id="code-26">
+// src/infrastructure/prisma/prisma.service.ts
+import { Injectable, OnModuleInit } from "@nestjs/common";
+import { PrismaClient } from "@prisma/client";
+
+@Injectable()
+export class PrismaService extends PrismaClient implements OnModuleInit {
+  async onModuleInit(): Promise<void> {
+    await this.$connect();
+  }
+}
+
+// src/infrastructure/system/uuid-generator.ts
+import { randomUUID } from "crypto";
+import { IIdGenerator } from "../../application/ports";
+
+export class UuidGenerator implements IIdGenerator {
+  next(): string {
+    return randomUUID();
+  }
+}
+
+// src/infrastructure/system/system-clock.ts
+import { IClock } from "../../application/ports";
+
+export class SystemClock implements IClock {
+  now(): Date {
+    return new Date();
+  }
+}
+</script>
+<script type="text/plain" id="code-27">
+// src/infrastructure/prisma/prisma-logbook.repository.ts
+import { Injectable } from "@nestjs/common";
+import { Logbook } from "../../domain/logbook";
+import { LogEntry } from "../../domain/log-entry";
+import { ILogbookRepository } from "../../application/ports";
+import { PrismaService } from "./prisma.service";
+
+@Injectable()
+export class PrismaLogbookRepository implements ILogbookRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findById(id: string): Promise<Logbook | null> {
+    const row = await this.prisma.logbook.findUnique({
+      where: { id },
+      include: { entries: true },
+    });
+    if (!row) {
+      return null;
+    }
+    // Fila de la base de datos -> entidad de dominio
+    return Logbook.restore({
+      id: row.id,
+      name: row.name,
+      ownerId: row.ownerId,
+      archived: row.archived,
+      entries: row.entries.map(
+        (e) => new LogEntry(e.id, e.text, e.createdAt),
+      ),
+    });
+  }
+}
+</script>
+<script type="text/plain" id="code-28">
+  // Dentro de PrismaLogbookRepository, debajo de findById()
+  async save(logbook: Logbook): Promise<void> {
+    const data = {
+      name: logbook.currentName,
+      ownerId: logbook.ownerId,
+      archived: logbook.isArchived,
+    };
+    const entries = logbook.allEntries.map((e) =>
+      this.prisma.logEntry.upsert({
+        where: { id: e.id },
+        create: {
+          id: e.id,
+          text: e.text,
+          createdAt: e.createdAt,
+          logbookId: logbook.id,
+        },
+        update: {},
+      }),
+    );
+    // Todo o nada: una sola transacción
+    await this.prisma.$transaction([
+      this.prisma.logbook.upsert({
+        where: { id: logbook.id },
+        create: { id: logbook.id, ...data },
+        update: data,
+      }),
+      ...entries,
+    ]);
+  }
+</script>
+<script type="text/plain" id="code-29">
+// src/infrastructure/tokens.ts
+// Las interfaces no existen al ejecutar: Nest necesita un valor
+export const LOGBOOK_REPOSITORY = Symbol("LOGBOOK_REPOSITORY");
+export const ID_GENERATOR = Symbol("ID_GENERATOR");
+export const CLOCK = Symbol("CLOCK");
+
+// src/infrastructure/http/logbook.requests.ts
+import { IsString, Length, MinLength } from "class-validator";
+
+export class CreateLogbookRequest {
+  @IsString()
+  @Length(3, 50)
+  name!: string;
+}
+
+export class AddEntryRequest {
+  @IsString()
+  @MinLength(1)
+  text!: string;
+}
+</script>
+<script type="text/plain" id="code-30">
+// src/infrastructure/http/logbook.controller.ts
+import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { CreateLogbookUseCase } from "../../application/create-logbook.use-case";
+import { GetLogbookUseCase } from "../../application/get-logbook.use-case";
+import { AddEntryUseCase } from "../../application/add-entry.use-case";
+import { LogbookDto } from "../../application/dtos";
+import { AddEntryRequest, CreateLogbookRequest } from "./logbook.requests";
+
+@Controller("logbooks")
+export class LogbookController {
+  constructor(
+    private readonly createLogbook: CreateLogbookUseCase,
+    private readonly getLogbook: GetLogbookUseCase,
+    private readonly addEntry: AddEntryUseCase,
+  ) {}
+
+  @Post()
+  create(@Body() body: CreateLogbookRequest): Promise<LogbookDto> {
+    // Aún sin login: dueño fijo de ejemplo
+    return this.createLogbook.execute({ name: body.name, ownerId: "u-1" });
+  }
+
+  @Get(":id")
+  findOne(@Param("id") id: string): Promise<LogbookDto> {
+    return this.getLogbook.execute(id);
+  }
+
+  @Post(":id/entries")
+  add(
+    @Param("id") id: string,
+    @Body() body: AddEntryRequest,
+  ): Promise<LogbookDto> {
+    return this.addEntry.execute({ logbookId: id, text: body.text });
+  }
+}
+</script>
+<script type="text/plain" id="code-31">
+// src/infrastructure/logbook.module.ts
+import { Module } from "@nestjs/common";
+import { CreateLogbookUseCase } from "../application/create-logbook.use-case";
+import { GetLogbookUseCase } from "../application/get-logbook.use-case";
+import { AddEntryUseCase } from "../application/add-entry.use-case";
+import { IClock, IIdGenerator } from "../application/ports";
+import { ILogbookRepository } from "../application/ports";
+import { PrismaService } from "./prisma/prisma.service";
+import { PrismaLogbookRepository } from "./prisma/prisma-logbook.repository";
+import { UuidGenerator } from "./system/uuid-generator";
+import { SystemClock } from "./system/system-clock";
+import { LogbookController } from "./http/logbook.controller";
+import { CLOCK, ID_GENERATOR, LOGBOOK_REPOSITORY } from "./tokens";
+
+@Module({
+  controllers: [LogbookController],
+  providers: [
+    PrismaService,
+    { provide: LOGBOOK_REPOSITORY, useClass: PrismaLogbookRepository },
+    { provide: ID_GENERATOR, useClass: UuidGenerator },
+    { provide: CLOCK, useClass: SystemClock },
+    {
+      provide: CreateLogbookUseCase,
+      useFactory: (repo: ILogbookRepository, ids: IIdGenerator) =>
+        new CreateLogbookUseCase(repo, ids),
+      inject: [LOGBOOK_REPOSITORY, ID_GENERATOR],
+    },
+    {
+      provide: GetLogbookUseCase,
+      useFactory: (repo: ILogbookRepository) => new GetLogbookUseCase(repo),
+      inject: [LOGBOOK_REPOSITORY],
+    },
+    {
+      provide: AddEntryUseCase,
+      useFactory: (
+        repo: ILogbookRepository,
+        ids: IIdGenerator,
+        clock: IClock,
+      ) => new AddEntryUseCase(repo, ids, clock),
+      inject: [LOGBOOK_REPOSITORY, ID_GENERATOR, CLOCK],
+    },
+  ],
+})
+export class LogbookModule {}
+</script>
+<script type="text/plain" id="code-32">
+// src/infrastructure/http/app-error.filter.ts
+import { ArgumentsHost, Catch, ExceptionFilter } from "@nestjs/common";
+import { HttpStatus } from "@nestjs/common";
+import { Response } from "express";
+import { DomainError } from "../../domain/errors";
+import { NotFoundError } from "../../application/errors";
+
+// Traduce errores de dominio y aplicación a respuestas HTTP
+@Catch(DomainError, NotFoundError)
+export class AppErrorFilter implements ExceptionFilter {
+  catch(error: Error, host: ArgumentsHost): void {
+    const res = host.switchToHttp().getResponse<Response>();
+    const status =
+      error instanceof NotFoundError
+        ? HttpStatus.NOT_FOUND
+        : HttpStatus.UNPROCESSABLE_ENTITY;
+    res.status(status).json({ error: error.name, message: error.message });
+  }
+}
+
+// src/app.module.ts
+import { Module } from "@nestjs/common";
+import { LogbookModule } from "./infrastructure/logbook.module";
+
+@Module({ imports: [LogbookModule] })
+export class AppModule {}
+
+// src/main.ts
+import { NestFactory } from "@nestjs/core";
+import { ValidationPipe } from "@nestjs/common";
+import { AppModule } from "./app.module";
+import { AppErrorFilter } from "./infrastructure/http/app-error.filter";
+
+async function bootstrap(): Promise<void> {
+  const app = await NestFactory.create(AppModule);
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  app.useGlobalFilters(new AppErrorFilter());
+  await app.listen(3000);
+}
+
+bootstrap();
+</script>
+
+<script>
+{
+const MODS = ["Fundamentos de TypeScript", "Capa de dominio", "Capa de aplicación", "Infraestructura con NestJS"];
+const L = [
+ {m:0,t:"Variables y tipos básicos",f:"variables.ts",c:`<p>TypeScript es JavaScript con tipos: antes de ejecutar, el compilador revisa que cada valor sea del tipo que dijiste. El tipo se escribe después de dos puntos: <code>nombre: tipo</code>.</p><p>Si das un valor al declarar, no hace falta escribir el tipo: TypeScript lo deduce (inferencia).</p>`,k:["<code>const</code> para lo que no cambia, <code>let</code> para lo que sí.","Los tres tipos básicos: <code>string</code>, <code>number</code>, <code>boolean</code>.","Las líneas comentadas muestran un error que el compilador atraparía."]},
+ {m:0,t:"Arrays, tuplas y unknown",f:"colecciones.ts",c:`<p>Un array lleva el tipo de sus elementos: <code>string[]</code> o <code>Array&lt;number&gt;</code> son equivalentes. Una tupla fija cuántos elementos hay y el tipo de cada posición.</p><p><code>unknown</code> sirve para valores que no conoces: TypeScript no te deja usarlos hasta que compruebes su tipo.</p>`,k:["<code>const [x, y] = point</code> desarma la tupla en dos variables.","Dentro del <code>if</code>, TypeScript ya sabe que <code>value</code> es string."]},
+ {m:0,t:"Funciones con tipos",f:"funciones.ts",c:`<p>En una función se tipan los parámetros y lo que devuelve: <code>(a: number): number</code>. Si no devuelve nada, el tipo de retorno es <code>void</code>.</p><p>Un parámetro con <code>?</code> es opcional; uno con <code>= valor</code> tiene valor por defecto.</p>`,k:["Las comillas invertidas <code>`...`</code> permiten insertar variables con <code>${'$'}{...}</code>.","La función flecha <code>(n) =&gt; n * 2</code> devuelve sin escribir <code>return</code>."]},
+ {m:0,t:"Objetos e interfaces",f:"interfaces.ts",c:`<p>Una <code>interface</code> describe la forma de un objeto: qué propiedades tiene y de qué tipo. No genera código al ejecutar; solo sirve para revisar.</p><p><code>?</code> marca una propiedad opcional y <code>readonly</code> una que no se puede cambiar después de crearla.</p>`,k:["<code>??</code> usa el valor de la derecha si el de la izquierda es null o undefined.","Una función que recibe <code>User</code> acepta cualquier objeto con esa forma."]},
+ {m:0,t:"type, uniones y literales",f:"tipos.ts",c:`<p><code>type</code> le pone nombre a cualquier tipo. Con <code>|</code> haces una unión: el valor puede ser uno u otro.</p><p>Una unión de textos literales (<code>"draft" | "active"</code>) limita los valores posibles: escribir <code>"activ"</code> sería un error de compilación.</p>`,k:["En el <code>switch</code>, si olvidas un caso, TypeScript avisa que la función puede no devolver un string.","<code>type</code> e <code>interface</code> se parecen; para objetos puedes usar cualquiera."]},
+ {m:0,t:"Clases y modificadores",f:"clases.ts",c:`<p>Una clase agrupa datos y comportamiento. <code>private</code> oculta un dato fuera de la clase, <code>readonly</code> impide cambiarlo y <code>get</code> expone un valor como si fuera propiedad.</p><p>Las entidades del dominio serán clases así: protegen su estado y solo cambian por sus métodos.</p>`,k:["<code>this</code> se refiere a la instancia actual.","<code>visits.value</code> se lee sin paréntesis porque es un getter."]},
+ {m:0,t:"Propiedades en el constructor",f:"productos.ts",c:`<p>Poner <code>private</code> o <code>readonly</code> delante de un parámetro del constructor declara la propiedad y le asigna el valor en un solo paso.</p><p>Es la forma que verás en casi todo el código de Nest y de Clean Architecture para recibir dependencias.</p>`,k:["<code>ProductA</code> y <code>ProductB</code> hacen lo mismo.","El constructor de <code>ProductB</code> queda vacío: <code>{}</code>."]},
+ {m:0,t:"Interfaces como contratos",f:"notificaciones.ts",c:`<p>Con <code>implements</code>, una clase promete cumplir una interfaz. Si le falta un método, el compilador avisa.</p><p>Esto es la inversión de dependencias en pequeño: <code>Welcome</code> depende de <code>Notifier</code> y no le importa si recibe el envío real o uno falso para tests.</p>`,k:["<code>EmailNotifier</code> y <code>FakeNotifier</code> son intercambiables.","<code>async</code> hace que el método devuelva una <code>Promise</code>."]},
+ {m:0,t:"Genéricos",f:"genericos.ts",c:`<p>Un genérico es un tipo que se pasa como parámetro, escrito entre <code>&lt; &gt;</code>. Permite escribir una sola vez código que funciona con muchos tipos sin perder el tipado.</p><p><code>UseCase&lt;Input, Output&gt;</code> será el contrato de todos los casos de uso.</p>`,k:["<code>first([1, 2, 3])</code> devuelve <code>number | undefined</code> sin que lo digas.","<code>new Box&lt;string&gt;</code> fija T como string."]},
+ {m:0,t:"Promesas y async/await",f:"async.ts",c:`<p>Leer de una base de datos tarda: por eso esas funciones devuelven <code>Promise&lt;T&gt;</code>, un valor que llegará después.</p><p><code>await</code> espera el resultado dentro de una función <code>async</code>. Los errores se atrapan con <code>try/catch</code>.</p>`,k:["<code>Promise&lt;string | null&gt;</code>: llegará un texto o null.","El operador <code>? :</code> es un if corto."]},
+ {m:0,t:"null, undefined y narrowing",f:"nulos.ts",c:`<p>Con el modo estricto, un valor que puede ser <code>null</code> no se puede usar hasta comprobarlo. A ese \"angostar\" el tipo se le llama <em>narrowing</em>.</p><p><code>?.</code> (encadenamiento opcional) y <code>??</code> (valor por defecto) evitan muchos <code>if</code>.</p>`,k:["Después del <code>if (profile === null)</code>, profile ya no puede ser null.","<code>value is string</code> convierte la función en un detector de tipo."]},
+ {m:0,t:"Módulos: export e import",f:"modulos.ts",c:`<p>Cada archivo es un módulo. Lo que marcas con <code>export</code> se puede usar en otro archivo con <code>import</code>, indicando la ruta relativa.</p><p>Las capas de la arquitectura son, al final, carpetas que se importan en una sola dirección.</p>`,k:["La ruta <code>../domain/money</code> sube una carpeta y entra a domain.","<code>reduce</code> recorre el array acumulando un total."]},
+ {m:0,t:"Errores propios",f:"errores.ts",c:`<p>Extender <code>Error</code> te da errores con nombre propio. Luego puedes distinguirlos con <code>instanceof</code> y responder distinto a cada uno.</p><p>El dominio lanzará sus errores y la infraestructura los traducirá a respuestas HTTP.</p>`,k:["<code>super(message)</code> llama al constructor de la clase padre.","<code>NotFound</code> también es un <code>AppError</code>: la herencia encadena."]},
+ {m:1,t:"Errores del dominio",f:"domain/errors.ts",c:`<p>Empieza el proyecto: una API de <em>logbooks</em> (bitácoras) con entradas de texto. El dominio es TypeScript puro: ni Nest, ni Prisma, ni Express. Se debe poder copiar a cualquier proyecto.</p><p>Primero, los errores que expresan reglas del negocio rotas.</p>`,k:["Ningún <code>import</code> de librerías externas.","Los mensajes hablan del negocio, no de HTTP."]},
+ {m:1,t:"Value object: LogbookName",f:"domain/logbook-name.ts",c:`<p>Un <em>value object</em> es un valor con reglas. En vez de pasar un <code>string</code> cualquiera, <code>LogbookName</code> garantiza que el nombre tiene de 3 a 50 caracteres.</p><p>El constructor es privado: la única forma de crearlo es <code>create()</code>, que valida. Así nunca existe un nombre inválido.</p>`,k:["<code>static</code>: el método se llama sobre la clase, <code>LogbookName.create(...)</code>.","<code>trim()</code> quita espacios al inicio y al final."]},
+ {m:1,t:"Entradas y snapshot",f:"domain/log-entry.ts",c:`<p><code>LogEntry</code> es una entrada de la bitácora: inmutable, todo <code>readonly</code>.</p><p><code>LogbookSnapshot</code> describe los datos planos con los que se rearma un logbook guardado. El repositorio lo usará para convertir filas de la base de datos en entidades.</p>`,k:["Son dos archivos: copia cada uno en su lugar.","Un snapshot no tiene comportamiento, solo datos."]},
+ {m:1,t:"Entidad Logbook",f:"domain/logbook.ts",c:`<p>La entidad tiene identidad (<code>id</code>) y protege su estado con <code>private</code>. Tiene dos puertas de entrada: <code>create</code> para uno nuevo y <code>restore</code> para uno que ya existía.</p><p>El id llega desde afuera porque generar UUIDs depende de la plataforma; el dominio se mantiene puro.</p>`,k:["El constructor privado obliga a pasar por <code>create</code> o <code>restore</code>.","<code>LogbookName.create</code> valida en ambos caminos."]},
+ {m:1,t:"Comportamiento del Logbook",f:"domain/logbook.ts",c:`<p>Ahora las reglas: un logbook archivado no se puede renombrar ni recibir entradas. Esa regla vive en la entidad, no en el controlador ni en la base de datos.</p><p>Este bloque va <strong>dentro</strong> de la clase, después de <code>restore()</code>.</p>`,k:["<code>ensureNotArchived</code> es privado: un ayudante interno.","<code>allEntries</code> devuelve una copia, así nadie modifica el array original desde afuera."]},
+ {m:2,t:"Puertos: lo que la aplicación necesita",f:"application/ports.ts",c:`<p>La capa de aplicación declara lo que necesita del mundo exterior como interfaces (puertos): guardar logbooks, generar ids y saber la hora. No sabe quién los implementará.</p><p>Esto es el principio de inversión de dependencias: el contrato lo define quien lo usa.</p>`,k:["Solo importa del dominio, nunca de infraestructura.","<code>IClock</code> permite fijar la hora en los tests."]},
+ {m:2,t:"DTOs de entrada y salida",f:"application/dtos.ts",c:`<p>Los casos de uso reciben y devuelven objetos simples (DTOs), nunca la entidad. Así lo que sale hacia afuera no expone el interior del dominio.</p><p><code>toLogbookDto</code> concentra la traducción en un solo lugar.</p>`,k:["La fecha sale como texto ISO: es lo que viaja bien en JSON.","<code>map</code> convierte cada entrada en un objeto plano."]},
+ {m:2,t:"Caso de uso: crear logbook",f:"application/create-logbook.use-case.ts",c:`<p>Un caso de uso orquesta: pide un id, crea la entidad (que se valida sola), la guarda y devuelve el DTO.</p><p>Recibe sus dependencias por el constructor como interfaces. No hay ningún decorador de Nest: sigue siendo TypeScript puro.</p>`,k:["<code>implements IUseCase&lt;Entrada, Salida&gt;</code> fija su contrato.","Si el nombre es inválido, el error sale del dominio sin código extra aquí."]},
+ {m:2,t:"Caso de uso: obtener logbook",f:"application/get-logbook.use-case.ts",c:`<p>Si el logbook no existe, la aplicación lanza <code>NotFoundError</code>. Es un error de aplicación, no de dominio: \"no encontrado\" no es una regla del negocio.</p>`,k:["<code>if (!logbook)</code> cubre el caso null.","Después del if, TypeScript sabe que <code>logbook</code> existe."]},
+ {m:2,t:"Caso de uso: agregar entrada",f:"application/add-entry.use-case.ts",c:`<p>Este caso de uso combina los tres puertos: busca el logbook, crea la entrada con id y hora, le pide a la entidad que la agregue y guarda.</p><p>La regla \"no se escribe en uno archivado\" la aplica la entidad dentro de <code>addEntry</code>.</p>`,k:["El caso de uso no repite reglas del dominio.","<code>this.clock.now()</code> en vez de <code>new Date()</code>: así se puede probar."]},
+ {m:2,t:"Probar sin base de datos",f:"test/create-logbook.spec.ts",c:`<p>Como todo depende de interfaces, puedes probar los casos de uso con implementaciones en memoria, sin base de datos ni Nest.</p><p>Usa el runner nativo de Node: ejecuta con <code>node --test</code> (con <code>tsx</code> o tras compilar).</p>`,k:["<code>SequentialIds</code> da ids predecibles: id-1, id-2…","<code>assert.rejects</code> comprueba que la promesa falle."]},
+ {m:3,t:"Esquema de base de datos",f:"prisma/schema.prisma",c:`<p>Ahora sí, los detalles. Crea el proyecto con <code>npx @nestjs/cli new logbook-api</code>, instala <code>@prisma/client class-validator class-transformer</code> y <code>prisma</code> como dependencia de desarrollo, y ejecuta <code>npx prisma init</code>.</p><p>El esquema define las tablas. Luego corre <code>npx prisma migrate dev</code>.</p>`,k:["Esto no es TypeScript, es el lenguaje de esquemas de Prisma.","<code>@relation</code> une cada entrada con su logbook."]},
+ {m:3,t:"Servicios de infraestructura",f:"src/infrastructure/",c:`<p>Primeros adaptadores: <code>PrismaService</code> (la conexión, como proveedor de Nest), y las implementaciones reales de <code>IIdGenerator</code> e <code>IClock</code>.</p><p>Las carpetas <code>domain</code> y <code>application</code> se copian tal cual dentro de <code>src/</code>.</p>`,k:["<code>@Injectable()</code> permite que Nest cree e inyecte la clase.","Aquí sí se usa <code>crypto</code>: la plataforma vive en infraestructura."]},
+ {m:3,t:"Repositorio Prisma: lectura",f:"prisma-logbook.repository.ts",c:`<p>El adaptador implementa <code>ILogbookRepository</code> con Prisma. Leer significa traducir una fila de la base de datos a la entidad de dominio, con <code>Logbook.restore</code>.</p>`,k:["<code>include: { entries: true }</code> trae también las entradas.","Nunca se devuelve la fila de Prisma: siempre la entidad."]},
+ {m:3,t:"Repositorio Prisma: escritura",f:"prisma-logbook.repository.ts",c:`<p>Guardar es la traducción inversa: de la entidad a filas. <code>upsert</code> crea si no existe y actualiza si existe. La transacción asegura que se guarde todo o nada.</p><p>Este método va <strong>dentro</strong> de la clase, debajo de <code>findById()</code>.</p>`,k:["<code>...data</code> copia las propiedades de un objeto en otro.","Las entradas no cambian una vez creadas: <code>update: {}</code>."]},
+ {m:3,t:"Tokens y validación HTTP",f:"tokens.ts · logbook.requests.ts",c:`<p>Las interfaces desaparecen al compilar, así que Nest no puede inyectar \"un <code>ILogbookRepository</code>\". La solución es un token: un <code>Symbol</code> que actúa como nombre.</p><p>Los requests HTTP se validan con decoradores de <code>class-validator</code> en la capa de presentación, antes de llegar al caso de uso.</p>`,k:["<code>name!</code>: el signo dice \"Nest lo llenará\".","La regla de 3 a 50 se repite a propósito: aquí es formato HTTP, en el dominio es regla de negocio."]},
+ {m:3,t:"Controlador Nest",f:"logbook.controller.ts",c:`<p>El controlador es delgado: toma datos del request, llama al caso de uso y devuelve el DTO. Nest lo convierte en JSON.</p><p>Los decoradores <code>@Get</code>, <code>@Post</code>, <code>@Body</code> y <code>@Param</code> definen la ruta y de dónde sale cada dato.</p>`,k:["Recibe casos de uso, no repositorios.","<code>:id</code> en la ruta se lee con <code>@Param(\"id\")</code>."]},
+ {m:3,t:"Módulo Nest: conectar todo",f:"logbook.module.ts",c:`<p>El módulo es el componente Main: dice qué implementación va con cada token y cómo construir cada caso de uso.</p><p>Con <code>useFactory</code> los casos de uso se crean con <code>new</code>, sin decoradores. Por eso la capa de aplicación sigue sin depender de Nest.</p>`,k:["<code>useClass</code>: \"para este token, usa esta clase\".","<code>inject</code> lista los tokens en el orden de los parámetros."]},
+ {m:3,t:"Errores HTTP y arranque",f:"main.ts",c:`<p>Último paso: un filtro traduce los errores del dominio y de la aplicación a códigos HTTP (404 y 422), <code>AppModule</code> reúne los módulos y <code>main.ts</code> arranca el servidor.</p><p>Prueba con <code>npm run start:dev</code> y un <code>POST /logbooks</code> con <code>{"name": "Viajes"}</code>.</p>`,k:["<code>ValidationPipe</code> activa las validaciones de los requests.","<code>whitelist: true</code> descarta campos que no declaraste."]},
+];
+L.forEach((l, i) => { l.id = "code-" + (i + 1); l.raw = document.getElementById(l.id).textContent.replace(/^\n/, "").replace(/\s+$/, "") + "\n"; });
+
+const KW = new Set("abstract as async await break case catch class const constructor continue default delete do else enum export extends false finally for from function get if implements import in instanceof interface is keyof let new null of private protected public readonly return set static super switch this throw true try type typeof undefined var void while model generator datasource".split(" "));
+const TY = new Set("string number boolean unknown any never void".split(" "));
+const RE = /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(@[A-Za-z]+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+function classify(src) {
+  const cls = new Array(src.length).fill("");
+  let m; RE.lastIndex = 0;
+  while ((m = RE.exec(src))) {
+    let c = "";
+    if (m[1]) c = "cm"; else if (m[2]) c = "st"; else if (m[3]) c = "de"; else if (m[4]) c = "nu";
+    else { const w = m[5]; if (KW.has(w)) c = "kw"; else if (TY.has(w) || /^[A-Z]/.test(w)) c = "ty"; }
+    if (c) for (let i = m.index; i < m.index + m[0].length; i++) cls[i] = c;
+  }
+  return cls;
+}
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const KEY = "ts-tipeador-v1";
+let store = { done: {}, cur: 0, indent: true, typeComments: false, free: true };
+try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const ta = $("ta"), typedEl = $("typed"), modelEl = $("model"), typedBox = $("typedBox"), modelBox = $("modelBox"), pane = $("typedPane");
+let cur = Math.min(Math.max(+store.cur || 0, 0), L.length - 1);
+let target = "", cls = [], typed = "", keys = 0, errs = 0, t0 = 0, finished = false, prevLen = 0;
+
+function makeTarget(l) { return l.raw; }
+// auto[i] = true si ese carácter se escribe solo (comentarios y sangría)
+let auto = [];
+function buildAuto() {
+  auto = new Array(target.length).fill(false);
+  let ls = 0;
+  for (const line of target.split("\n")) {
+    const end = ls + line.length;
+    const full = /^\s*\/\//.test(line);
+    if (full && !store.typeComments) {
+      for (let i = ls; i <= end && i < target.length; i++) auto[i] = true;
+    } else {
+      if (store.indent) for (let i = ls; i < end && target[i] === " "; i++) auto[i] = true;
+      if (!store.typeComments) {
+        let c = -1;
+        for (let i = ls; i < end; i++) if (cls[i] === "cm") { c = i; break; }
+        if (c >= 0) {
+          for (let i = c; i < end; i++) auto[i] = true;
+          for (let k = c - 1; k >= ls && target[k] === " "; k--) auto[k] = true;
+        }
+      }
+    }
+    ls = end + 1;
+  }
+}
+// ---- Modo libre: se compara por piezas (tokens), no letra por letra ----
+// 2 = nombres, textos y números libres · 1 = textos y números libres · 0 = exacto
+function level() {
+  if (!store.free) return 0;
+  const m = L[cur].m;
+  return m === 0 ? 2 : m < 3 ? 1 : 0;
+}
+const NOREN = new Set("message length log error push console then".split(" "));
+function renameSet(src) {
+  const S = new Set(), add = w => { w = (w || "").trim(); if (/^[A-Za-z_$][\w$]*$/.test(w) && !KW.has(w) && !TY.has(w) && !NOREN.has(w)) S.add(w); };
+  const code = src.split("\n").map(l => l.replace(/\/\/.*$/, "")).join("\n");
+  for (const m of code.matchAll(/\b(?:const|let|var|function|class|interface|type|enum)\s+([A-Za-z_$][\w$]*)/g)) add(m[1]);
+  for (const m of code.matchAll(/\b(?:const|let|var)\s+\[([^\]]*)\]/g)) m[1].split(",").forEach(add);
+  for (const m of code.matchAll(/([A-Za-z_$][\w$]*)\s*[?!]?\s*:(?!:)/g)) add(m[1]);
+  for (const m of code.matchAll(/^\s*(?:(?:async|get|set|static|private|public|readonly)\s+)*([A-Za-z_$][\w$]*)\s*\(/gm)) add(m[1]);
+  for (const m of code.matchAll(/\(([A-Za-z_$][\w$]*(?:\s*,\s*[A-Za-z_$][\w$]*)*)\)\s*=>/g)) m[1].split(",").forEach(add);
+  return S;
+}
+const TOK = /(\n)|([ \t]+)|(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?)|(\d+(?:\.\d+)?)|([A-Za-z_$][\w$]*)|(\S)/g;
+function tokenize(src) {
+  const out = []; let m; TOK.lastIndex = 0;
+  while ((m = TOK.exec(src))) {
+    const ty = m[1] ? "nl" : m[2] ? "ws" : m[3] ? "cm" : m[4] ? "st" : m[5] ? "nu" : m[6] ? "id" : "pu";
+    out.push({ ty, tx: m[0], s: m.index, e: m.index + m[0].length });
+  }
+  return out;
+}
+let TT = [], lvl = 0, map = new Map();
+function prepTokens() {
+  lvl = level(); TT = tokenize(target);
+  const ren = lvl === 2 ? renameSet(target) : new Set();
+  let prev = null;
+  for (const t of TT) {
+    if (t.ty === "id") t.ren = ren.has(t.tx);
+    if (t.ty === "st") t.free = lvl >= 1 && !(prev && prev.tx === "from") && !(t.tx[0] === "`" && t.tx.includes("${"));
+    if (t.ty !== "ws") prev = t;
+  }
+}
+function matchTok(t, u, last, rev) {
+  if (t.ty === "ws") return u.ty === "ws" ? "full" : "no";
+  if (t.ty === "id" && t.ren) {
+    if (u.ty !== "id" || (!last && KW.has(u.tx))) return "no";
+    const want = map.get(t.tx);
+    if (want !== undefined) return u.tx === want ? "full" : last && want.startsWith(u.tx) ? "part" : "no";
+    const owner = rev.get(u.tx);
+    if (owner !== undefined && owner !== t.tx) return last ? "part" : "no";
+    if (!last) { map.set(t.tx, u.tx); rev.set(u.tx, t.tx); }
+    return "full";
+  }
+  if (t.ty === "st" && t.free) {
+    if (u.ty !== "st" || u.tx[0] !== t.tx[0]) return "no";
+    const closed = u.tx.length >= 2 && u.tx.endsWith(u.tx[0]);
+    return closed ? "full" : last ? "part" : "no";
+  }
+  if (t.ty === "nu" && lvl >= 1) return u.ty === "nu" ? "full" : "no";
+  let want = t.tx;
+  if (t.ty === "st" && t.tx[0] === "`") want = t.tx.replace(/\$\{([^}]*)\}/g, (x, e) => "${" + e.replace(/[A-Za-z_$][\w$]*/g, w => map.get(w) ?? w) + "}");
+  if (u.tx === want) return "full";
+  return last && want.startsWith(u.tx) ? "part" : "no";
+}
+// Devuelve: good[i] por carácter escrito, firstBad, tpos (hasta dónde del modelo llegaste), boundary, done
+function evaluate() {
+  const n = typed.length, good = new Array(n).fill(true);
+  if (!lvl) {
+    let fb = -1, p = 0;
+    for (let i = 0; i < n; i++) if (typed[i] !== target[i]) { good[i] = false; if (fb < 0) fb = i; }
+    while (p < n && typed[p] === target[p]) p++;
+    return { good, firstBad: fb, tpos: p, boundary: fb < 0, done: typed === target };
+  }
+  map = new Map();
+  const U = tokenize(typed), rev = new Map();
+  let k = 0, tpos = 0, bad = -1, partial = false, lastTy = "";
+  for (; k < U.length; k++) {
+    const u = U[k], last = k === U.length - 1;
+    if (k >= TT.length) { bad = u.s; break; }
+    const t = TT[k], r = matchTok(t, u, last, rev);
+    if (r === "no") { bad = u.s; break; }
+    if (r === "part") { partial = true; tpos = Math.min(t.s + u.tx.length, t.e - 1); }
+    else tpos = t.e;
+    lastTy = u.ty;
+  }
+  if (bad >= 0) for (let i = bad; i < n; i++) good[i] = false;
+  const boundary = bad < 0 && !partial && lastTy !== "id" && lastTy !== "nu";
+  return { good, firstBad: bad, tpos, boundary, done: bad < 0 && !partial && k === TT.length && U.length === TT.length };
+}
+function withAuto(v, ev) {
+  if (!ev.boundary) return v;
+  let k = ev.tpos;
+  while (k < target.length && auto[k]) k++;
+  return k > ev.tpos ? v + target.slice(ev.tpos, k) : v;
+}
+let EV = { good: [], firstBad: -1, tpos: 0, boundary: true, done: false };
+function freeNote() {
+  const el = $("freeNote");
+  if (!store.free) { el.textContent = ""; return; }
+  if (lvl === 2) {
+    const pairs = [...map].filter(([a, b]) => a !== b).map(([a, b]) => `<code>${esc(a)}</code> → <code>${esc(b)}</code>`);
+    el.innerHTML = "<b>Modo libre:</b> puedes cambiar nombres de variables, funciones, clases y propiedades, y también textos y números. Usa el nombre nuevo igual en todo el ejercicio." + (pairs.length ? " Tus nombres: " + pairs.join(", ") + "." : "");
+  } else if (lvl === 1) {
+    el.innerHTML = "<b>Modo libre:</b> puedes cambiar los textos entre comillas y los números. Los nombres se mantienen porque otros archivos del proyecto los usan.";
+  } else {
+    el.innerHTML = "<b>Modo libre:</b> en este módulo el código es exacto, porque Nest y Prisma dependen de esos nombres, rutas y textos.";
+  }
+}
+function realCount(n) { let c = 0; for (let i = 0; i < n; i++) if (!auto[i]) c++; return c; }
+
+function fillPick() {
+  $("pick").innerHTML = MODS.map((name, mi) => `<optgroup label="${name}">` + L.map((l, i) => l.m === mi ? `<option value="${i}">${store.done[l.id] ? "✓ " : ""}${i + 1}. ${l.t}</option>` : "").join("") + "</optgroup>").join("");
+  $("pick").value = cur;
+  $("mods").innerHTML = MODS.map((name, mi) => {
+    const ls = L.filter(l => l.m === mi), d = ls.filter(l => store.done[l.id]).length;
+    return `<div class="mod${L[cur].m === mi ? " on" : ""}"><b>${name}</b>${d} de ${ls.length}<div class="bar"><i style="width:${d / ls.length * 100}%"></i></div></div>`;
+  }).join("");
+}
+
+function load(i) {
+  cur = i; store.cur = i; save();
+  const l = L[i];
+  $("kick").textContent = `Lección ${i + 1} de ${L.length} · ${MODS[l.m]}`;
+  $("ltitle").textContent = l.t;
+  $("lconcept").innerHTML = l.c;
+  $("llook").innerHTML = l.k.map(x => `<li>${x}</li>`).join("");
+  $("fileInfo").textContent = l.f;
+  $("prev").disabled = i === 0; $("next").disabled = i === L.length - 1;
+  fillPick(); start();
+}
+
+function start() {
+  target = makeTarget(L[cur]); cls = classify(target);
+  buildAuto(); prepTokens();
+  typed = ""; EV = evaluate(); typed = withAuto("", EV); EV = evaluate();
+  ta.value = typed; prevLen = typed.length;
+  keys = 0; errs = 0; t0 = 0; finished = false;
+  $("donebox").classList.remove("show");
+  typedBox.scrollTop = 0; modelBox.scrollTop = 0; typedBox.scrollLeft = 0; modelBox.scrollLeft = 0;
+  render(); stats();
+}
+
+function spanRuns(parts) {
+  let out = "", last = null, buf = "";
+  for (const [c, ch] of parts) { if (c !== last) { if (buf) out += last ? `<span class="${last}">${esc(buf)}</span>` : esc(buf); buf = ""; last = c; } buf += ch; }
+  if (buf) out += last ? `<span class="${last}">${esc(buf)}</span>` : esc(buf);
+  return out;
+}
+
+function render() {
+  const n = typed.length, c = caretPos(), tc = lvl ? classify(typed) : null;
+  let html = "";
+  for (let i = 0; i < n; i++) {
+    if (i === c) html += '<span class="caret" id="caret"></span>';
+    const a = typed[i], ok = EV.good[i];
+    const k = ok ? (lvl ? tc[i] || "" : ((cls[i] || "") + (auto[i] ? " auto" : "")).trim()) : "bad";
+    const ch = ok ? a : a === "\n" ? "↵\n" : a === " " ? "·" : a;
+    html += `<span data-i="${i}"${k ? ` class="${k}"` : ""}>${esc(ch)}</span>`;
+  }
+  if (c >= n) html += '<span class="caret" id="caret"></span>';
+  const firstBad = EV.firstBad;
+  typedEl.innerHTML = html;
+
+  let m = "";
+  const grp = [];
+  for (let i = 0; i < target.length; i++) {
+    let st = lvl
+      ? (i === EV.tpos ? "cur" : i < EV.tpos ? "done" : "")
+      : (i === c ? "cur" : i < n ? (typed[i] === target[i] ? "done" : "miss") : "");
+    const k = (cls[i] || "") + (st ? " " + st : "");
+    let ch = target[i];
+    if (st === "cur" && ch === "\n") { grp.push([k.trim() + " ghost", "↵"]); grp.push([cls[i] || "", "\n"]); continue; }
+    grp.push([k.trim(), ch]);
+  }
+  modelEl.innerHTML = spanRuns(grp).replace('class="cur', 'id="mcur" class="cur').replace(/class="([^"]*) cur/, 'id="mcur" class="$1 cur');
+
+  const total = target.split("\n").length - 1;
+  const line = Math.min(typed.slice(0, c).split("\n").length, total);
+  $("lineInfo").textContent = firstBad >= 0 ? `error en línea ${typed.slice(0, firstBad).split("\n").length}` : `línea ${line} de ${total}`;
+  keep(typedBox, $("caret")); keep(modelBox, document.getElementById("mcur"));
+  freeNote();
+}
+function caretPos() {
+  const p = ta.selectionStart;
+  return Number.isInteger(p) ? Math.min(p, typed.length) : typed.length;
+}
+function keep(box, el) {
+  if (!el) return;
+  const top = el.offsetTop, h = box.clientHeight;
+  if (top < box.scrollTop + 24) box.scrollTop = Math.max(0, top - 24);
+  else if (top > box.scrollTop + h - 64) box.scrollTop = top - h + 96;
+  const left = el.offsetLeft, w = box.clientWidth;
+  if (left < box.scrollLeft + 24) box.scrollLeft = Math.max(0, left - 60);
+  else if (left > box.scrollLeft + w - 48) box.scrollLeft = left - w + 120;
+}
+
+function stats() {
+  const ok = EV.tpos;
+  $("sProg").textContent = Math.round(ok / target.length * 100) + "%";
+  const mins = t0 ? (Date.now() - t0) / 60000 : 0;
+  $("sWpm").textContent = mins > 0.05 ? Math.round(realCount(ok) / 5 / mins) : 0;
+  $("sAcc").textContent = keys ? Math.max(0, Math.round((keys - errs) / keys * 100)) + "%" : "100%";
+  $("sErr").textContent = errs;
+}
+
+function onInput() {
+  if (finished) { ta.value = typed; return; }
+  let v = ta.value.replace(/\r/g, "").replace(/\t/g, "  ");
+  let pos = Math.min(ta.selectionStart ?? v.length, v.length);
+  const grew = v.length - prevLen;
+  const cap = lvl ? target.length * 3 : target.length;
+  if (v.length > cap) { v = v.slice(0, cap); pos = Math.min(pos, v.length); }
+  typed = v; EV = evaluate();
+  if (grew > 0) {
+    if (!t0) t0 = Date.now();
+    for (let i = Math.max(0, pos - grew); i < Math.min(pos, v.length); i++) { keys++; if (!EV.good[i]) errs++; }
+    if (pos === v.length) { v = withAuto(v, EV); pos = v.length; typed = v; EV = evaluate(); }
+  }
+  prevLen = v.length;
+  if (ta.value !== v) ta.value = v;
+  try { ta.setSelectionRange(pos, pos); } catch (e) {}
+  render(); stats();
+  if (EV.done) finish();
+}
+
+function finish() {
+  finished = true;
+  const l = L[cur], mins = Math.max((Date.now() - t0) / 60000, 0.01);
+  const wpm = Math.round(realCount(target.length) / 5 / mins), acc = keys ? Math.round((keys - errs) / keys * 100) : 100;
+  const prev = store.done[l.id];
+  store.done[l.id] = { wpm: Math.max(wpm, prev?.wpm || 0), acc: Math.max(acc, prev?.acc || 0) };
+  save(); fillPick(); stats();
+  $("doneStats").textContent = `${wpm} palabras/min · ${acc}% de precisión · ${errs} errores`;
+  $("goNext").style.display = cur < L.length - 1 ? "" : "none";
+  $("donebox").classList.add("show");
+  $("goNext").focus();
+}
+
+ta.addEventListener("input", onInput);
+ta.addEventListener("paste", e => e.preventDefault());
+ta.addEventListener("drop", e => e.preventDefault());
+ta.addEventListener("keydown", e => {
+  if (e.key === "Tab") {
+    e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); onInput();
+  } else if (e.key === "Backspace" && !e.ctrlKey && !e.altKey && !e.metaKey && !finished && ta.selectionStart === typed.length && ta.selectionEnd === typed.length) {
+    if (EV.firstBad >= 0) return;
+    let k = EV.tpos;
+    while (k > 0 && auto[k - 1]) k--;
+    const tail = target.slice(k, EV.tpos);
+    if (tail && typed.endsWith(tail)) {
+      e.preventDefault();
+      typed = typed.slice(0, Math.max(0, typed.length - tail.length - 1));
+      ta.value = typed; prevLen = typed.length; EV = evaluate(); render(); stats();
+    }
+  }
+});
+// El cursor puede moverse: se vuelve a dibujar cuando cambia la selección
+document.addEventListener("selectionchange", () => { if (document.activeElement === ta && !finished) render(); });
+ta.addEventListener("focus", () => { pane.classList.add("focus"); render(); });
+ta.addEventListener("blur", () => pane.classList.remove("focus"));
+function indexAt(e) {
+  const hit = e.target.closest("[data-i]");
+  if (hit) {
+    const r = hit.getBoundingClientRect(), i = +hit.dataset.i;
+    return typed[i] === "\n" ? i : i + (e.clientX > r.left + r.width / 2 ? 1 : 0);
+  }
+  // Clic en espacio vacío: último carácter de esa fila
+  let best = -1;
+  for (const sp of typedEl.querySelectorAll("[data-i]")) {
+    const r = sp.getBoundingClientRect();
+    if (e.clientY >= r.top && e.clientY <= r.bottom && r.left <= e.clientX) {
+      const i = +sp.dataset.i;
+      best = typed[i] === "\n" ? i : i + 1;
+    }
+  }
+  return best >= 0 ? best : typed.length;
+}
+typedBox.addEventListener("click", e => {
+  if (e.target.closest(".donebox")) return;
+  const i = indexAt(e);
+  ta.focus({ preventScroll: true });
+  try { ta.setSelectionRange(i, i); } catch (er) {}
+  render();
+});
+
+$("pick").addEventListener("change", e => load(+e.target.value));
+$("prev").addEventListener("click", () => cur > 0 && load(cur - 1));
+$("next").addEventListener("click", () => cur < L.length - 1 && load(cur + 1));
+$("reset").addEventListener("click", () => { start(); ta.focus({ preventScroll: true }); });
+$("again").addEventListener("click", () => { start(); ta.focus({ preventScroll: true }); });
+$("goNext").addEventListener("click", () => { load(cur + 1); ta.focus({ preventScroll: true }); });
+$("oFree").checked = !!store.free;
+$("oFree").addEventListener("change", e => { store.free = e.target.checked; save(); start(); });
+$("oIndent").checked = store.indent; $("oComments").checked = !!store.typeComments;
+$("oIndent").addEventListener("change", e => { store.indent = e.target.checked; save(); start(); });
+$("oComments").addEventListener("change", e => { store.typeComments = e.target.checked; save(); start(); });
+const tick = setInterval(() => { if (t0 && !finished) stats(); }, 1000);
+
+load(cur);
+}
+</script>
+</body>
+</html>
